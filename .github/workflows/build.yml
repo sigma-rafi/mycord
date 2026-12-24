@@ -1,4 +1,3 @@
-yaml
 name: build
 on: [push, workflow_dispatch]
 jobs:
@@ -6,6 +5,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Rozpakuj paczke
+        shell: pwsh
+        run: if (Test-Path mycord.zip) { Expand-Archive mycord.zip -DestinationPath . -Force }
       - name: Znajdz projekt
         id: find
         shell: pwsh
@@ -13,7 +15,7 @@ jobs:
           $conf = Get-ChildItem -Recurse -Filter tauri.conf.json | Select-Object -First 1
           if (-not $conf) {
             Get-ChildItem -Recurse -Name
-            throw "Brak tauri.conf.json - wgraj folder src-tauri"
+            throw "Brak tauri.conf.json - wgraj mycord.zip"
           }
           "dir=$($conf.DirectoryName)" >> $env:GITHUB_OUTPUT
       - uses: dtolnay/rust-toolchain@stable
