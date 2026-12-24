@@ -1,16 +1,27 @@
+yaml
 name: build
 on: [push, workflow_dispatch]
 jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - name: Znajdz projekt
+        id: find
+        shell: pwsh
+        run: |
+          $conf = Get-ChildItem -Recurse -Filter tauri.conf.json | Select-Object -First 1
+          if (-not $conf) {
+            Get-ChildItem -Recurse -Name
+            throw "Brak tauri.conf.json - wgraj folder src-tauri"
+          }
+          "dir=$($conf.DirectoryName)" >> $env:GITHUB_OUTPUT
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo install tauri-cli --version "^2" --locked
       - run: cargo tauri build
-        working-directory: src-tauri
+        working-directory: ${{ steps.find.outputs.dir }}
       - uses: actions/upload-artifact@v4
         with:
           name: MyCord-Windows
-          path: src-tauri/target/release/bundle/nsis/*.exe
+          path: ${{ steps.find.outputs.dir }}/target/release/bundle/nsis/*.exe
           if-no-files-found: error
